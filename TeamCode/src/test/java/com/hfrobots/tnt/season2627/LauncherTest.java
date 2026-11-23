@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.io.Reader;
 
 
-public class Launcher {
+public class LauncherTest {
     @Test
     public void testLaunchDetection() throws IOException {
         final String filename = String.format("src/test/res/%s", "season2627/launcherMotorClean.csv");
