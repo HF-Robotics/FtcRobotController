@@ -30,6 +30,7 @@ import com.ftc9929.corelib.state.StopwatchTimeoutSafetyState;
 import com.google.common.base.Ticker;
 import com.hfrobots.tnt.corelib.state.DelayState;
 import com.hfrobots.tnt.corelib.task.PeriodicTask;
+import com.hfrobots.tnt.season2627.driveteam.BiobuzzDriveTeamSignal;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -48,27 +49,28 @@ public class WheeledLauncher implements PeriodicTask {
 
     private static final double ACCEPTABLE_VELOCITY = 1900;
 
-    private static double GATE_OPEN_POS = 0.2;
+    private static double GATE_OPEN_POS = 0.27;
     private static double GATE_CLOSE_POS = 0;
     protected final DcMotorEx launcherMotor;
 
    // protected final Servo gateServo;
 
-    protected final CRServo gateServo;
-
+    protected final Servo gateServo;
 
     private double requestedVelocity = 0;
 
     private final Telemetry telemetry;
 
+    private final LaunchDetector launchDetector = new LaunchDetector();
+
     public WheeledLauncher(final HardwareMap hardwareMap,
                            final Telemetry telemetry,
                            final Ticker ticker) {
         launcherMotor = hardwareMap.get(DcMotorEx.class, "launcherMotor");
-        //launcherMotor.setVelocityPIDFCoefficients(135,3, 0, 14);
+        launcherMotor.setVelocityPIDFCoefficients(135, 3, 0, 14);
         launcherMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        gateServo = hardwareMap.get (CRServo.class,"gateServo");
+        gateServo = hardwareMap.get(Servo.class, "gateServo");
         this.telemetry = telemetry;
     }
 
@@ -86,14 +88,14 @@ public class WheeledLauncher implements PeriodicTask {
 
     public void openGate() {
         //if (isAtTargetVelocity()) {
-            //gateServo.setPosition(GATE_OPEN_POS);
-        gateServo.setPower(1);
+            gateServo.setPosition(GATE_OPEN_POS);
+        //gateServo.setPower(1);
         //}
     }
 
     public void closeGate(){
-        //gateServo.setPosition(GATE_CLOSE_POS);
-        gateServo.setPower(0);
+        gateServo.setPosition(GATE_CLOSE_POS);
+        //gateServo.setPower(0);
     }
 
     public void launchVelocity() {
@@ -127,13 +129,22 @@ public class WheeledLauncher implements PeriodicTask {
         }
     }
 
+    int countIndicatorChanged = 0;
+    int oldLaunchCount = 0;
+
+    double oldIndicatorPosition = 0;
+
     @Override
     public void periodicTask() {
-        String currentVelocityIndicator = (isAtTargetVelocity() ? "*" : "") + launcherMotor.getVelocity();
-        telemetry.addData("Launcher",  "req_vel %s - cur_vel %s",
-                Double.toString(requestedVelocity),
-                currentVelocityIndicator);
+        launchDetector.consider(0 , launcherMotor.getVelocity());
+        int currentLaunchCount = launchDetector.getLaunchCount();
 
+        String currentVelocityIndicator = (isAtTargetVelocity() ? "*" : "") + launcherMotor.getVelocity();
+
+        telemetry.addData("Launcher",  "req_vel %s - cur_vel %s - count %s",
+                Double.toString(requestedVelocity),
+                currentVelocityIndicator,
+                Double.toString(currentLaunchCount));
     }
 
     class LauncherToSpeedState extends StopwatchTimeoutSafetyState {
