@@ -31,6 +31,7 @@ import com.ftc9929.corelib.control.RangeInput;
 import com.ftc9929.corelib.control.RangeInputButton;
 import com.ftc9929.corelib.drive.OpenLoopMecanumKinematics;
 import com.hfrobots.tnt.corelib.task.PeriodicTask;
+import com.hfrobots.tnt.season2627.BiobuzzDrivebase;
 
 import lombok.Builder;
 
@@ -91,9 +92,11 @@ public class BiobuzzDriverControls implements PeriodicTask {
 
     protected OnOffButton driveSlowButton;
 
+    protected OnOffButton defendPositionButton;
+
     private NinjaGamePad driversGamepad;
 
-    private OpenLoopMecanumKinematics kinematics;
+    private BiobuzzDrivebase kinematics;
 
     private final float throttleGain = 0.4F;
 
@@ -125,7 +128,7 @@ public class BiobuzzDriverControls implements PeriodicTask {
                                   RangeInput leftTrigger,
                                   RangeInput rightTrigger,
                                   NinjaGamePad driversGamepad,
-                                  OpenLoopMecanumKinematics kinematics,
+                                  BiobuzzDrivebase kinematics,
                                   InitLoopConfigTask autoConfigTask)  {
         if (driversGamepad != null) {
             this.driversGamepad = driversGamepad;
@@ -204,13 +207,18 @@ public class BiobuzzDriverControls implements PeriodicTask {
     private void setupDerivedControls() {
         driveSlowButton = new RangeInputButton(leftTrigger, 0.65f);
         driveInvertedButton = new RangeInputButton(rightTrigger, 0.65f);
+        defendPositionButton = leftBumper;
     }
 
     @Override
     public void periodicTask() {
         if (autoConfigTask != null) {
             handleAutoConfig();
+        } else if (defendPositionButton.isPressed()) {
+            kinematics.defencePosition();
         } else {
+            kinematics.stopDefending();
+
             double x = driveStrafe.getPosition() * 1.1;
             double y = -driveForwardReverse.getPosition();
             double rot = driveRotate.getPosition(); // positive robot z rotation (human-normal) is negative joystick x axis
@@ -223,10 +231,11 @@ public class BiobuzzDriverControls implements PeriodicTask {
 
             final boolean driveInverted;
 
+            // Just for Trevbot!!!
             if (driveInvertedButton.isPressed()) {
-                driveInverted = true;
-            } else {
                 driveInverted = false;
+            } else {
+                driveInverted = true;
             }
 
             double xScaled = x;

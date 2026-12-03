@@ -22,7 +22,14 @@
 
 package com.hfrobots.tnt.season2627;
 
+import static com.ftc9929.corelib.Constants.LOG_TAG;
+
+import android.util.Log;
+
 import com.ftc9929.corelib.drive.OpenLoopMecanumKinematics;
+import com.hfrobots.tnt.season2324.Shared;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -35,6 +42,8 @@ public class BiobuzzDrivebase extends OpenLoopMecanumKinematics {
     private final DcMotorEx rightRearDriveMotor;
     private final DcMotorEx leftFrontDriveMotor;
     private final DcMotorEx leftRearDriveMotor;
+
+    private Follower pedroFollower;
 
     public BiobuzzDrivebase(@NonNull HardwareMap hardwareMap) {
         rightFrontDriveMotor = hardwareMap.get(DcMotorEx.class, "rightFrontDriveMotor");
@@ -49,6 +58,15 @@ public class BiobuzzDrivebase extends OpenLoopMecanumKinematics {
         rightRearDriveMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftFrontDriveMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftRearDriveMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        try {
+            pedroFollower = BiobuzzPedroConstants.createFollower(hardwareMap);
+        } catch (Throwable t) {
+            Log.e(LOG_TAG, "Exception setting up Pedro follower", t);
+
+            pedroFollower = null;
+        }
+
     }
 
     @Override
@@ -74,4 +92,29 @@ public class BiobuzzDrivebase extends OpenLoopMecanumKinematics {
     protected int getRightRearEncoderCount() {
         return rightRearDriveMotor.getCurrentPosition();
     }
+    Pose currentPose = null;
+    public void defencePosition() {
+        if (pedroFollower != null) {
+            if (currentPose == null) {
+                currentPose = pedroFollower.getPose();
+                pedroFollower.setPose(currentPose);
+                pedroFollower.holdPoint(currentPose);
+            }
+
+
+            pedroFollower.update();
+        }
+    }
+
+    public void stopDefending() {
+        currentPose = null;
+
+        if (pedroFollower != null) {
+            if (pedroFollower.isBusy()) {
+                pedroFollower.breakFollowing();
+            }
+        }
+    }
+
+
 }
