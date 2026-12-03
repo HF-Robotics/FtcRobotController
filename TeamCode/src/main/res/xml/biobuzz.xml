@@ -48,7 +48,7 @@ SOFTWARE.
             <Motor name="intakeMotor"          port="0" /> <!-- Red -->
             <Motor name="launcherMotor"        port="1" /> <!-- Orange -->
 
-            <ContinuousRotationServo name="gateServo" port="0" />  <!-- Red -->
+            <Servo name="gateServo" port="0" />  <!-- Red -->
             <Servo name="leftFlowerServo"             port="1"  /> <!-- Orange -->
         </LynxModule>
     </LynxUsbDevice>

@@ -43,7 +43,7 @@ import java.util.concurrent.TimeUnit;
 
 public class WheeledLauncher implements PeriodicTask {
 
-    private static final double LAUNCH_VELOCITY = 4000 ;
+    private static final double LAUNCH_VELOCITY = 2200 ;
 
     private static final double LAUNCH_VELOCITY_AUTO = 2100 ;
 
