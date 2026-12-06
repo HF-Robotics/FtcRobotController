@@ -628,10 +628,6 @@ public class BiobuzzAuto extends OpMode {
     }
 
     private void addLaunchSteps(final SequenceOfStates sequenceOfStates) {
-        final State startIntake = new RunnableState("startIntake", telemetry,
-                () -> intake.intakeAuto());
-
-        sequenceOfStates.addSequential(startIntake);
         wheeledLauncher.addLaunchStates(sequenceOfStates);
 
         final State stopIntake = new RunnableState("stopIntake", telemetry,

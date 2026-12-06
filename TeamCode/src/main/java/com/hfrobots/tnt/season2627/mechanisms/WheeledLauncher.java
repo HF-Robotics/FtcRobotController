@@ -43,9 +43,9 @@ import java.util.concurrent.TimeUnit;
 
 public class WheeledLauncher implements PeriodicTask {
 
-    private static final double LAUNCH_VELOCITY = 2200 ;
+    private static final double LAUNCH_VELOCITY = 2000 ;
 
-    private static final double LAUNCH_VELOCITY_AUTO = 2100 ;
+    private static final double LAUNCH_VELOCITY_AUTO = 1980 ;
 
     private static final double ACCEPTABLE_VELOCITY = 1900;
 
@@ -68,7 +68,7 @@ public class WheeledLauncher implements PeriodicTask {
                            final Ticker ticker) {
         launcherMotor = hardwareMap.get(DcMotorEx.class, "launcherMotor");
         launcherMotor.setVelocityPIDFCoefficients(135, 3, 0, 14);
-        launcherMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        launcherMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
         gateServo = hardwareMap.get(Servo.class, "gateServo");
         this.telemetry = telemetry;
