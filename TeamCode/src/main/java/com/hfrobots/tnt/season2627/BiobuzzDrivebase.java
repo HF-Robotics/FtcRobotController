@@ -97,20 +97,23 @@ public class BiobuzzDrivebase extends OpenLoopMecanumKinematics {
         if (pedroFollower != null) {
             if (currentPose == null) {
                 currentPose = pedroFollower.getPose();
-                pedroFollower.setPose(currentPose);
                 pedroFollower.holdPoint(currentPose);
+                Log.d(LOG_TAG, "New pose to defend: " + currentPose);
             }
 
 
+            Log.d(LOG_TAG, "Holding pose:" + currentPose + ", follower pose: " + pedroFollower.getPose());
             pedroFollower.update();
         }
     }
 
     public void stopDefending() {
-        currentPose = null;
+        if (currentPose != null) {
+            currentPose = null;
 
-        if (pedroFollower != null) {
-            if (pedroFollower.isBusy()) {
+            if (pedroFollower != null) {
+                Log.d(LOG_TAG, "Stopping defensive hold:");
+
                 pedroFollower.breakFollowing();
             }
         }
