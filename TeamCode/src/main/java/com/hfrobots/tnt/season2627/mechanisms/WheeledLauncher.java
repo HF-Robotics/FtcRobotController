@@ -22,6 +22,10 @@
 
 package com.hfrobots.tnt.season2627.mechanisms;
 
+import static com.ftc9929.corelib.Constants.LOG_TAG;
+
+import android.util.Log;
+
 import com.ftc9929.corelib.control.RangeInput;
 import com.ftc9929.corelib.state.RunnableState;
 import com.ftc9929.corelib.state.SequenceOfStates;
@@ -115,8 +119,12 @@ public class WheeledLauncher implements PeriodicTask {
         return launcherMotor.getVelocity() > 50;
     }
 
-    public boolean isAtTargetVelocity() {
+    public boolean isAtTargetVelocity(boolean logIt) {
         double currentVelocity = launcherMotor.getVelocity();
+
+        if (logIt) {
+            Log.d(LOG_TAG, "Launcher req/cur vel: " + requestedVelocity + " / " + currentVelocity);
+        }
 
         return Math.abs(requestedVelocity - currentVelocity) < 100;
     }
@@ -139,7 +147,7 @@ public class WheeledLauncher implements PeriodicTask {
         launchDetector.consider(0 , launcherMotor.getVelocity());
         int currentLaunchCount = launchDetector.getLaunchCount();
 
-        String currentVelocityIndicator = (isAtTargetVelocity() ? "*" : "") + launcherMotor.getVelocity();
+        String currentVelocityIndicator = (isAtTargetVelocity(false) ? "*" : "") + launcherMotor.getVelocity();
 
         telemetry.addData("Launcher",  "req_vel %s - cur_vel %s - count %s",
                 Double.toString(requestedVelocity),
@@ -158,7 +166,7 @@ public class WheeledLauncher implements PeriodicTask {
                 return nextState;
             }
 
-            if (isAtTargetVelocity()) {
+            if (isAtTargetVelocity(true)) {
                 openGate();
 
                 return nextState;
