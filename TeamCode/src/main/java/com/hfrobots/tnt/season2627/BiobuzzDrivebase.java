@@ -43,8 +43,6 @@ public class BiobuzzDrivebase extends OpenLoopMecanumKinematics {
     private final DcMotorEx leftFrontDriveMotor;
     private final DcMotorEx leftRearDriveMotor;
 
-    private Follower pedroFollower;
-
     public BiobuzzDrivebase(@NonNull HardwareMap hardwareMap) {
         rightFrontDriveMotor = hardwareMap.get(DcMotorEx.class, "rightFrontDriveMotor");
         rightRearDriveMotor = hardwareMap.get(DcMotorEx.class, "rightRearDriveMotor");
@@ -58,15 +56,6 @@ public class BiobuzzDrivebase extends OpenLoopMecanumKinematics {
         rightRearDriveMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftFrontDriveMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftRearDriveMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        try {
-            pedroFollower = BiobuzzPedroConstants.createFollower(hardwareMap);
-        } catch (Throwable t) {
-            Log.e(LOG_TAG, "Exception setting up Pedro follower", t);
-
-            pedroFollower = null;
-        }
-
     }
 
     @Override
@@ -94,29 +83,29 @@ public class BiobuzzDrivebase extends OpenLoopMecanumKinematics {
     }
     Pose currentPose = null;
     public void defencePosition() {
-        if (pedroFollower != null) {
-            if (currentPose == null) {
-                currentPose = pedroFollower.getPose();
-                pedroFollower.holdPoint(currentPose);
-                Log.d(LOG_TAG, "New pose to defend: " + currentPose);
-            }
-
-
-            Log.d(LOG_TAG, "Holding pose:" + currentPose + ", follower pose: " + pedroFollower.getPose());
-            pedroFollower.update();
-        }
+//        if (pedroFollower != null) {
+//            if (currentPose == null) {
+//                currentPose = pedroFollower.getPose();
+//                pedroFollower.holdPoint(currentPose);
+//                Log.d(LOG_TAG, "New pose to defend: " + currentPose);
+//            }
+//
+//
+//            Log.d(LOG_TAG, "Holding pose:" + currentPose + ", follower pose: " + pedroFollower.getPose());
+//            pedroFollower.update();
+//        }
     }
 
     public void stopDefending() {
-        if (currentPose != null) {
-            currentPose = null;
-
-            if (pedroFollower != null) {
-                Log.d(LOG_TAG, "Stopping defensive hold:");
-
-                pedroFollower.breakFollowing();
-            }
-        }
+//        if (currentPose != null) {
+//            currentPose = null;
+//
+//            if (pedroFollower != null) {
+//                Log.d(LOG_TAG, "Stopping defensive hold:");
+//
+//                pedroFollower.breakFollowing();
+//            }
+//        }
     }
 
 

@@ -162,16 +162,24 @@ public class BiobuzzDriverControls implements PeriodicTask {
     }
 
     private void setupCurvesAndFilters() {
-        driveStrafe = new ParametricScaledRangeInput(
-                new LowPassFilteredRangeInput(leftStickX, lowPassFilterFactor),
+        final boolean useLowPassFilter = false;
+
+        final RangeInput baseDriveStrafeInput = useLowPassFilter ?
+                new LowPassFilteredRangeInput(leftStickX, lowPassFilterFactor) : leftStickX;
+
+        final RangeInput baseDriveForwardReverseInput = useLowPassFilter ?
+                new LowPassFilteredRangeInput(leftStickY, lowPassFilterFactor) : leftStickY;
+
+        final RangeInput baseDriveRotateInput = useLowPassFilter ?
+                new LowPassFilteredRangeInput(rightStickX, lowPassFilterFactor) : rightStickX;
+
+        driveStrafe = new ParametricScaledRangeInput(baseDriveStrafeInput,
                 throttleDeadband, throttleGain, throttleExponent);
 
-        driveForwardReverse = new ParametricScaledRangeInput(
-                new LowPassFilteredRangeInput(leftStickY, lowPassFilterFactor),
+        driveForwardReverse = new ParametricScaledRangeInput(baseDriveForwardReverseInput,
                 throttleDeadband, throttleGain, throttleExponent);
 
-        driveRotate = new ParametricScaledRangeInput(
-                new LowPassFilteredRangeInput(rightStickX, lowPassFilterFactor),
+        driveRotate = new ParametricScaledRangeInput(baseDriveRotateInput,
                 throttleDeadband, 0.4F, 9);
     }
 
@@ -231,11 +239,10 @@ public class BiobuzzDriverControls implements PeriodicTask {
 
             final boolean driveInverted;
 
-            // Just for Trevbot!!!
             if (driveInvertedButton.isPressed()) {
-                driveInverted = false;
-            } else {
                 driveInverted = true;
+            } else {
+                driveInverted = false;
             }
 
             double xScaled = x;
