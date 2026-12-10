@@ -67,6 +67,8 @@ public class WheeledLauncher implements PeriodicTask {
 
     private final LaunchDetector launchDetector = new LaunchDetector();
 
+    private Servo speedIndicator;
+
     public WheeledLauncher(final HardwareMap hardwareMap,
                            final Telemetry telemetry,
                            final Ticker ticker) {
@@ -75,6 +77,8 @@ public class WheeledLauncher implements PeriodicTask {
         launcherMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
         gateServo = hardwareMap.get(Servo.class, "gateServo");
+        speedIndicator = hardwareMap.get(Servo.class, "speedIndicator");
+
         this.telemetry = telemetry;
     }
 
@@ -104,6 +108,10 @@ public class WheeledLauncher implements PeriodicTask {
 
     public void launchVelocity() {
         maybeSetLaunchVelocity(LAUNCH_VELOCITY);
+    }
+
+    public void idleLaunchVelocity(){
+        maybeSetLaunchVelocity(LAUNCH_VELOCITY*.2);
     }
 
     public void launchVelocityAuto() {
@@ -146,6 +154,16 @@ public class WheeledLauncher implements PeriodicTask {
     public void periodicTask() {
         launchDetector.consider(0 , launcherMotor.getVelocity());
         int currentLaunchCount = launchDetector.getLaunchCount();
+
+        if (!isMoving()) {
+            speedIndicator.setPosition(BiobuzzDriveTeamSignal.VIOLET_LED);
+        } else {
+            if (isAtTargetVelocity(false)) {
+                speedIndicator.setPosition(BiobuzzDriveTeamSignal.GREEN_LED);
+            } else {
+                speedIndicator.setPosition(BiobuzzDriveTeamSignal.ORANGE_LED);
+            }
+        }
 
         String currentVelocityIndicator = (isAtTargetVelocity(false) ? "*" : "") + launcherMotor.getVelocity();
 

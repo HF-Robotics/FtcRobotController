@@ -43,6 +43,7 @@ SOFTWARE.
 
             <Servo name="ledIndicatorBack"      port="5" /> <!-- Purple -->
             <Servo name="rightFlowerServo"      port="1"  /> <!-- Orange -->
+            <Servo name="speedIndicator"        port="4" />
         </LynxModule>
         <LynxModule name="Expansion Hub 5" port="5">
             <Motor name="intakeMotor"          port="0" /> <!-- Red -->

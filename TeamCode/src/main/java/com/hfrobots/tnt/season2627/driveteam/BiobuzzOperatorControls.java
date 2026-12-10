@@ -91,6 +91,8 @@ public class BiobuzzOperatorControls implements PeriodicTask {
 
     private DebouncedButton flowerPollenCollectorStow;
 
+    private DebouncedButton idleLaunchSpeed;
+
     // FIXME: Add all of the mechanisms controlled by the operator here, and add them to
     // the constructor, and set them there from the constructor arguments
 
@@ -191,6 +193,8 @@ public class BiobuzzOperatorControls implements PeriodicTask {
 
         launchToSpeed = dpadUp.debounced();
 
+        idleLaunchSpeed = xBlueButton.debounced();
+
         launchSpeedStop = bRedButton.debounced();
 
         launcherSpeedAdjust = leftStickY;
@@ -199,6 +203,7 @@ public class BiobuzzOperatorControls implements PeriodicTask {
 
         flowerPollenCollectorDeploy = yYellowButton.debounced();
         flowerPollenCollectorStow = aGreenButton.debounced();
+
 
     }
 
@@ -233,6 +238,8 @@ public class BiobuzzOperatorControls implements PeriodicTask {
                 wheeledLauncher.launchVelocity();
             } else if (launchSpeedStop.getRise()) {
                 wheeledLauncher.stopLauncher();
+            } else if (idleLaunchSpeed.getRise()) {
+                wheeledLauncher.idleLaunchVelocity();
             }
 
             if (gateOpen != null) {

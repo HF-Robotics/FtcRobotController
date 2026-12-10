@@ -65,6 +65,7 @@ import lombok.NonNull;
 @Autonomous(name = "00 Biobuzz Auto", preselectTeleOp = BiobuzzDriverControlled.OP_MODE_NAME)
 public class BiobuzzAuto extends OpMode {
 
+    public static final double LAUNCH_POSE_Y_DELTA = 8;
     private static final double ROBOT_WIDTH_INCHES = 18;
 
     private static final double ROBOT_LENGTH_INCHES = 18;
@@ -202,6 +203,8 @@ public class BiobuzzAuto extends OpMode {
             // to run, do it here
             //
             // driveTeamSignal.periodicTask();
+
+            wheeledLauncher.periodicTask();
 
             telemetry.update(); // send all telemetry to the drivers' station
         } catch (Throwable t) {
@@ -459,7 +462,7 @@ public class BiobuzzAuto extends OpMode {
 
             startPoseY = FieldCoordinates.FLOWER_TOP_OF_FIELD.y - (ROBOT_LENGTH_INCHES / 2);
 
-            frontOfFlowerY = startPoseY - 12; // would need to be 12, and should be a constant for launching
+            frontOfFlowerY = startPoseY - LAUNCH_POSE_Y_DELTA; // would need to be 12, and should be a constant for launching
 
             startHeadingDegrees = FieldCoordinates.AWAY_FROM_AUDIENCE;
 
@@ -477,7 +480,7 @@ public class BiobuzzAuto extends OpMode {
 
             startPoseY = FieldCoordinates.FLOWER_BOTTOM_OF_FIELD.y + (ROBOT_LENGTH_INCHES / 2);
 
-            frontOfFlowerY = startPoseY + 12; // would need to be 12, and should be a constant for launching
+            frontOfFlowerY = startPoseY + LAUNCH_POSE_Y_DELTA; // would need to be 12, and should be a constant for launching
 
             startHeadingDegrees = FieldCoordinates.TOWARDS_AUDIENCE;
 
@@ -549,7 +552,7 @@ public class BiobuzzAuto extends OpMode {
 
             startHeadingDegrees = FieldCoordinates.TOWARDS_AUDIENCE;
 
-            launchPoseY = startPoseY + 12;
+            launchPoseY = startPoseY + LAUNCH_POSE_Y_DELTA;
 
             midpointCurveY = 34;
 
@@ -567,7 +570,7 @@ public class BiobuzzAuto extends OpMode {
 
             startHeadingDegrees = FieldCoordinates.AWAY_FROM_AUDIENCE;
 
-            launchPoseY = startPoseY - 12;
+            launchPoseY = startPoseY - LAUNCH_POSE_Y_DELTA;
 
             midpointCurveY = 144-34;
 
