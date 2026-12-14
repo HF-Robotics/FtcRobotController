@@ -87,7 +87,9 @@ public class BiobuzzAuto extends OpMode {
         LEAVE("Leave and Park"),
         LAUNCH_AND_LEAVE("Launch and park"),
 
-        FLOWER_LAUNCH("Flower side launch");
+        FLOWER_LAUNCH("Flower side launch"),
+
+        GET_TO_LAUNCH("Get to launch position");
 
         final String description;
 
@@ -238,6 +240,9 @@ public class BiobuzzAuto extends OpMode {
                 break;
             case FLOWER_LAUNCH:
                 steps = setupFlowerSideLaunch();
+                break;
+            case GET_TO_LAUNCH:
+                steps = setupGetToLaunchPosition();
                 break;
             default:
                 steps = new SequenceOfStates(ticker, telemetry);
@@ -619,6 +624,52 @@ public class BiobuzzAuto extends OpMode {
         final State preWarmLauncher = new RunnableState("prewarm launcher", telemetry,
                 () -> wheeledLauncher.launchVelocityAuto());
         sequenceOfStates.addSequential(preWarmLauncher);
+    }
+
+    private SequenceOfStates setupGetToLaunchPosition() {
+        final SequenceOfStates sequenceOfStates = new SequenceOfStates(ticker, telemetry);
+
+        final double startPoseX;
+
+        final double startPoseY;
+
+        final double startHeadingDegrees;
+
+
+        final double launchPoseY;
+
+        if (currentAlliance == RED) {
+            startPoseX = FieldCoordinates.RED_HIVE_CENTER_LINE.x; // align center of bot with hive
+
+            startPoseY = FieldCoordinates.RED_HIVE_CENTER_LINE.y + (ROBOT_LENGTH_INCHES / 2);
+
+            startHeadingDegrees = FieldCoordinates.TOWARDS_AUDIENCE;
+
+            launchPoseY = startPoseY + LAUNCH_POSE_Y_DELTA;
+        } else {
+            startPoseX = FieldCoordinates.BLUE_HIVE_CENTER_LINE.x;
+
+            startPoseY = 144 - (ROBOT_LENGTH_INCHES / 2);
+
+            startHeadingDegrees = FieldCoordinates.AWAY_FROM_AUDIENCE;
+
+            launchPoseY = startPoseY - LAUNCH_POSE_Y_DELTA;
+        }
+
+        final Pose startPose = poseOfDegrees(startPoseX, startPoseY, startHeadingDegrees); // Start Pose of our robot.
+
+        final Pose launchPose = poseOfDegrees(startPoseX, launchPoseY, startHeadingDegrees);
+
+        final Path toLaunchPath = line(startPose, launchPose);
+
+        linear(toLaunchPath, startPose, launchPose);
+        PedroFollowerState toLaunchPathState =
+                new PedroFollowerState("to and launch", telemetry, pedroFollower, toLaunchPath);
+        sequenceOfStates.addSequential(toLaunchPathState);
+
+        commonCompletionStates(sequenceOfStates);
+
+        return sequenceOfStates;
     }
 
     @androidx.annotation.NonNull
